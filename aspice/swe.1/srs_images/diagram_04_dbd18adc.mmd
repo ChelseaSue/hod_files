@@ -1,0 +1,28 @@
+flowchart LR
+  IN["IN 输入管理"] --> HOD["HOD 离手检测"]
+  IN --> HEAT["HEAT 加热"]
+  IN --> PWR["PWR 电源管理"]
+  IN --> SWC["SWC 开关"]
+  IN --> DIAG["DIAG 故障管理"]
+  COM["COM 通信"] -->|"0x238 / 0x13C / 0x173 / 0x11E / UART 0x11 0x21"| HOD
+  COM --> HEAT
+  COM --> SWC
+  COM --> DIAG
+  HEAT --> TDM["TDM 分时复用"]
+  TDM --> HOD
+  TDM --> OUT["OUT 输出管理"]
+  SWC --> OUT
+  PWR --> OUT
+  PWR --> COM
+  DIAG --> HOD
+  DIAG --> HEAT
+  DIAG --> SWC
+  HOD -->|"HODSts_CAN"| COM
+  HEAT -->|"StrWhlHeatSts / TempInfo"| COM
+  SWC -->|"0x29F / 0x04D / UART 0x10 0x20"| COM
+  DIAG -->|"HODErrSts / StrWhlHeatErr / SWCFailSts / 0x7CC"| COM
+  DIAG --> NVM["NVM 非易失存储"]
+  UDS["UDS 诊断服务"] <--> COM
+  UDS --> NVM
+  NM["NM 网络管理"] <--> COM
+  MCU["MCU 管理"] --> DIAG

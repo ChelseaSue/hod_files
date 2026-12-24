@@ -1,0 +1,18 @@
+flowchart TB
+  subgraph ECU["HOD 控制器"]
+    SW["应用软件 / Bootloader"]
+    MCU["MCU CVM0129CVLF"]
+    LDO["LDO + 外部看门狗"]
+    CANT["CAN 收发器 SIT1043"]
+    TDM["加热/感应分时复用电路"]
+    SWCC["SWC 供电与 UART 电平转换电路"]
+    SW --- MCU
+    LDO -->|"VDD / RESETB"| MCU
+    MCU -->|"5V_EN / INH / 喂狗"| LDO
+    MCU <-->|"TXD / RXD / STB"| CANT
+    MCU -->|"P_PWM / Heating_control / MCU_IO"| TDM
+    TDM -->|"LSD_OC / HSD_OC / 感应信号"| MCU
+    MCU -->|"SWC Power Control"| SWCC
+    MCU <-->|"UART1 / UART2"| SWCC
+    SWCC -->|"APS 电压 / TS_VCC 回采"| MCU
+  end

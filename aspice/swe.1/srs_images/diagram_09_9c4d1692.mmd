@@ -1,0 +1,6 @@
+flowchart LR
+  COM["通信（0x238 StrWhlHeatCmd/PctSet、0x13C）"] --> HEAT["方向盘加热"]
+  IN["输入管理（Vbat、MAT 温度）"] --> HEAT
+  DIAG["故障管理（加热故障）"] --> HEAT
+  HEAT -->|"加热请求 / 占空比"| TDM["分时复用"]
+  HEAT -->|"StrWhlHeatSts / PctSts / TempInfo"| COM2["通信 0x237"]

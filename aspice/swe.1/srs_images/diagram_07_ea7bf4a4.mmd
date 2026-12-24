@@ -1,0 +1,10 @@
+flowchart LR
+  SWC["SWC 开关"] --> OUT["输出管理"]
+  PWR["电源管理"] --> OUT
+  TDM["分时复用"] --> OUT
+  HEAT["加热"] --> OUT
+  NM["网络管理"] --> OUT
+  OUT -->|"SWC Power Control"| C4["C4 TS_VCC"]
+  OUT -->|"P_PWM / MCU_IO / Heating_control"| HT["加热高/低边"]
+  OUT -->|"5V_EN"| LDO["LDO"]
+  OUT -->|"CAN_STB"| CANT["CAN 收发器"]

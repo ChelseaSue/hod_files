@@ -1,0 +1,6 @@
+flowchart LR
+  TESTER["诊断仪 0x62A / 0x601"] --> UDS["诊断服务"]
+  UDS -->|"0x6AA"| TESTER
+  UDS <--> DIAG["故障管理（DTC）"]
+  UDS <--> NVM["NVM（DID）"]
+  UDS -->|"10 02"| BOOT["Bootloader"]

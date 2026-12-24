@@ -1,0 +1,13 @@
+stateDiagram-v2
+  [*] --> Init: 上电 / 唤醒
+  Init --> Init: 初始化失败（复位 MCU）
+  Init --> Normal: 初始化完成
+  Normal --> Degraded: 欠压 6～8.5 V 或过压故障
+  Degraded --> Normal: 9～16 V 持续 200 ms
+  Normal --> CommOff: 5.7～6 V 或 ≥18 V 持续 1 s
+  Degraded --> CommOff: 5.7～6 V 或 ≥18 V 持续 1 s
+  CommOff --> Normal: 恢复条件满足
+  Normal --> Programming: 诊断请求 10 02
+  Programming --> Init: 刷写完成复位
+  Normal --> Sleep: 网络管理请求休眠
+  Sleep --> Init: 网络唤醒

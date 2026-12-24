@@ -1,0 +1,6 @@
+flowchart LR
+  RST["上电 / 复位 / 唤醒"] --> MCU["MCU 管理"]
+  WDT["外部看门狗(LDO)"] <-->|"INH / 喂狗 / RESETB"| MCU
+  MCU -->|"初始化完成 InitDone"| APP["各应用功能"]
+  MCU -->|"自检/监控故障"| DIAG["故障管理"]
+  MCU -->|"初始化报文初值"| COM["通信"]
