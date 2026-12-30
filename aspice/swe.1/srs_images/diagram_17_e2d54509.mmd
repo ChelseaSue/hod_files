@@ -1,5 +1,0 @@
-flowchart LR
-  BUS["CAN FD（NM 0x505）"] --> NM["网络管理"]
-  NM -->|"NM 0x52A"| BUS
-  NM -->|"通信请求 / 休眠"| COM["通信"]
-  NM -->|"收发器模式"| OUT["输出管理"]

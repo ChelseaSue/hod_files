@@ -1,0 +1,38 @@
+@startuml
+left to right direction
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam rectangle {
+  BackgroundColor #F5F8FC
+  BorderColor #4A6A8A
+}
+skinparam rectangle<<main>> {
+  BackgroundColor #D6E6F5
+  BorderColor #1F4E79
+}
+hide stereotype
+rectangle "输出管理" as M <<main>>
+rectangle "SWC开关" as I0
+I0 --> M : SWC 供电请求
+rectangle "电源管理" as I1
+I1 --> M : LDO 关断，供电禁能
+rectangle "分时复用" as I2
+I2 --> M : 加热输出，占空比
+rectangle "故障管理" as I3
+I3 --> M : 加热禁能
+rectangle "网络管理" as I4
+I4 --> M : 收发器模式
+rectangle "安全机制" as I5
+I5 --> M : 加热关断
+rectangle "输入管理" as I6
+I6 --> M : 过流
+rectangle "C4 SWC 供电" as O0
+M --> O0 : GPIO
+rectangle "加热高边 / 低边" as O1
+M --> O1 : PWM，GPIO
+rectangle "LDO" as O2
+M --> O2 : 5V_EN
+rectangle "CAN 收发器" as O3
+M --> O3 : EN，STB
+@enduml

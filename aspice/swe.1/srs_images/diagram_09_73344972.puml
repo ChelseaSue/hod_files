@@ -1,0 +1,34 @@
+@startuml
+left to right direction
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam rectangle {
+  BackgroundColor #F5F8FC
+  BorderColor #4A6A8A
+}
+skinparam rectangle<<main>> {
+  BackgroundColor #D6E6F5
+  BorderColor #1F4E79
+}
+hide stereotype
+rectangle "故障管理" as M <<main>>
+rectangle "MCU管理" as I0
+I0 --> M : 自检与监控结果
+rectangle "安全机制" as I1
+I1 --> M : 安全机制结果
+rectangle "输入管理" as I2
+I2 --> M : 电压，温度，过流，感应数据
+rectangle "通信" as I3
+I3 --> M : 超时，E2E，无效值，UART 错误
+rectangle "电源管理" as I4
+I4 --> M : 电源与 LDO 故障
+rectangle "通信" as O0
+M --> O0 : 故障状态信号
+rectangle "离手检测 / 方向盘加热 / SWC开关" as O1
+M --> O1 : 故障状态
+rectangle "非易失存储 / 诊断服务" as O2
+M --> O2 : DTC
+rectangle "输出管理" as O3
+M --> O3 : 加热禁能
+@enduml

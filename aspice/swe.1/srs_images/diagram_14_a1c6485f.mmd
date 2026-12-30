@@ -1,8 +1,0 @@
-flowchart LR
-  BUS["CAN FD 总线"] <--> COM["通信"]
-  SWCL["左 SWC"] <-->|"UART"| COM
-  SWCR["右 SWC"] <-->|"UART"| COM
-  COM <--> APP["HOD / HEAT / SWC / DIAG"]
-  COM <--> UDS["UDS / BOOT"]
-  COM <--> NM["NM"]
-  PWR["电源管理"] -->|"通信允许"| COM

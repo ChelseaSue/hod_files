@@ -1,0 +1,28 @@
+@startuml
+left to right direction
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam rectangle {
+  BackgroundColor #F5F8FC
+  BorderColor #4A6A8A
+}
+skinparam rectangle<<main>> {
+  BackgroundColor #D6E6F5
+  BorderColor #1F4E79
+}
+hide stereotype
+rectangle "离手检测" as M <<main>>
+rectangle "输入管理" as I0
+I0 --> M : 感应数据，温度
+rectangle "通信" as I1
+I1 --> M : HODFuncReq_CAN
+rectangle "分时复用" as I2
+I2 --> M : HOD 时间片
+rectangle "故障管理" as I3
+I3 --> M : HOD 故障状态
+rectangle "MCU管理" as I4
+I4 --> M : 初始化完成
+rectangle "通信" as O0
+M --> O0 : HODSts_CAN
+@enduml

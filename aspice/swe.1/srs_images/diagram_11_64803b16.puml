@@ -1,0 +1,28 @@
+@startuml
+left to right direction
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam rectangle {
+  BackgroundColor #F5F8FC
+  BorderColor #4A6A8A
+}
+skinparam rectangle<<main>> {
+  BackgroundColor #D6E6F5
+  BorderColor #1F4E79
+}
+hide stereotype
+rectangle "诊断服务" as M <<main>>
+rectangle "诊断仪" as I0
+I0 --> M : 0x62A / 0x601
+rectangle "故障管理" as I1
+I1 --> M : DTC
+rectangle "非易失存储" as I2
+I2 --> M : DID 数据
+rectangle "诊断仪 " as O0
+M --> O0 : 0x6AA
+rectangle "非易失存储 " as O1
+M --> O1 : 写入数据
+rectangle "引导程序" as O2
+M --> O2 : 编程会话请求
+@enduml

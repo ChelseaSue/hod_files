@@ -1,0 +1,36 @@
+@startuml
+left to right direction
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam rectangle {
+  BackgroundColor #F5F8FC
+  BorderColor #4A6A8A
+}
+skinparam rectangle<<main>> {
+  BackgroundColor #D6E6F5
+  BorderColor #1F4E79
+}
+hide stereotype
+rectangle "通信" as M <<main>>
+rectangle "整车 CAN FD" as I0
+I0 --> M : 接收报文
+rectangle "左 / 右 SWC 模块" as I1
+I1 --> M : UART 应答
+rectangle "电源管理" as I2
+I2 --> M : 通信允许
+rectangle "网络管理" as I3
+I3 --> M : 通信请求
+rectangle "MCU管理" as I4
+I4 --> M : 报文初值
+rectangle "各应用功能" as I5
+I5 --> M : 待发送信号
+rectangle "整车 CAN FD " as O0
+M --> O0 : 发送报文
+rectangle "左 / 右 SWC 模块 " as O1
+M --> O1 : UART 帧头与数据
+rectangle "各应用功能 " as O2
+M --> O2 : 接收信号
+rectangle "故障管理" as O3
+M --> O3 : 通信错误
+@enduml

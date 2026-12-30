@@ -1,8 +1,0 @@
-flowchart LR
-  MCU["MCU 管理（自检/监控）"] --> DIAG["故障管理"]
-  IN["输入管理（I/Q、NTC、C1、C4、过流）"] --> DIAG
-  COM["通信（超时/E2E/无效值/UART 错误）"] --> DIAG
-  PWR["电源管理"] --> DIAG
-  DIAG -->|"HODErrSts / HODRespErr / StrWhlHeatErr / SWCFailSts / 0x7CC 标志"| COMO["通信"]
-  DIAG -->|"故障状态"| APP["HOD / HEAT / SWC"]
-  DIAG -->|"DTC"| NVM["NVM"]

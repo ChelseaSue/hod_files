@@ -1,9 +1,0 @@
-flowchart LR
-  UART["UART 0x11 / 0x21 / 0x1A / 0x2A"] --> SWC["SWC 开关"]
-  IN["输入管理（C1 电压）"] --> SWC
-  CAN["0x173 BackLiDutyCycCmd"] --> SWC
-  PWR["电源管理（PowerSts）"] --> SWC
-  DIAG["故障管理（SWC 故障）"] --> SWC
-  SWC -->|"0x29F / 0x04D"| COM["通信"]
-  SWC -->|"UART 0x10 / 0x20 / 0x1E / 0x2E"| UARTO["UART 输出"]
-  SWC -->|"C4 使能请求"| OUT["输出管理"]

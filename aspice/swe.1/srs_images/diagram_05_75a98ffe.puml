@@ -1,0 +1,26 @@
+@startuml
+left to right direction
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam rectangle {
+  BackgroundColor #F5F8FC
+  BorderColor #4A6A8A
+}
+skinparam rectangle<<main>> {
+  BackgroundColor #D6E6F5
+  BorderColor #1F4E79
+}
+hide stereotype
+rectangle "方向盘加热" as M <<main>>
+rectangle "通信" as I0
+I0 --> M : StrWhlHeatCmd，StrWhlHeatPctSet
+rectangle "输入管理" as I1
+I1 --> M : 供电电压，MAT 温度
+rectangle "故障管理" as I2
+I2 --> M : 加热故障
+rectangle "分时复用" as O0
+M --> O0 : 加热请求，占空比
+rectangle "通信" as O1
+M --> O1 : 加热状态，MAT 温度
+@enduml

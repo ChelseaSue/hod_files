@@ -1,7 +1,0 @@
-flowchart LR
-  IN["输入管理（感应数据/MAT 温度）"] --> HOD["离手检测"]
-  COM["通信（0x238 HODFuncReq_CAN）"] --> HOD
-  TDM["分时复用（HOD 时间片）"] --> HOD
-  DIAG["故障管理（HOD 故障状态）"] --> HOD
-  MCU["MCU 管理（InitDone）"] --> HOD
-  HOD -->|"0x237 HODSts_CAN"| COM2["通信"]

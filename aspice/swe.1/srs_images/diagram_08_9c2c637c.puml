@@ -1,0 +1,26 @@
+@startuml
+left to right direction
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam rectangle {
+  BackgroundColor #F5F8FC
+  BorderColor #4A6A8A
+}
+skinparam rectangle<<main>> {
+  BackgroundColor #D6E6F5
+  BorderColor #1F4E79
+}
+hide stereotype
+rectangle "电源管理" as M <<main>>
+rectangle "输入管理" as I0
+I0 --> M : 供电电压，VDD
+rectangle "通信" as O0
+M --> O0 : CAN 收发启停
+rectangle "输出管理" as O1
+M --> O1 : SWC 供电，LDO 关断，加热禁能
+rectangle "左 / 右 SWC 模块" as O2
+M --> O2 : PowerSts
+rectangle "故障管理" as O3
+M --> O3 : 欠压，过压，LDO 故障
+@enduml

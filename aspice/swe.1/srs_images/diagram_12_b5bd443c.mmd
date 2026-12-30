@@ -1,6 +1,0 @@
-flowchart LR
-  IN["输入管理（Vbat、VDD）"] --> PWR["电源管理"]
-  PWR -->|"CAN 收发启停"| COM["通信"]
-  PWR -->|"C4 供电 / 5V_EN / 加热禁能"| OUT["输出管理"]
-  PWR -->|"PowerSts"| UART["UART 0x10 / 0x20"]
-  PWR -->|"欠压/过压故障、LDO 故障"| DIAG["故障管理"]

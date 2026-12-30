@@ -1,0 +1,46 @@
+@startuml
+left to right direction
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam rectangle {
+  BackgroundColor #F5F8FC
+  BorderColor #4A6A8A
+}
+skinparam rectangle<<main>> {
+  BackgroundColor #D6E6F5
+  BorderColor #1F4E79
+}
+hide stereotype
+rectangle "输入管理" as M <<main>>
+rectangle "B1 供电电压" as I0
+I0 --> M : ADC
+rectangle "LDO 输出电压" as I1
+I1 --> M : ADC
+rectangle "A2 MAT NTC" as I2
+I2 --> M : ADC
+rectangle "C1 SWC 物理按键" as I3
+I3 --> M : ADC
+rectangle "C4 SWC 供电回采" as I4
+I4 --> M : ADC
+rectangle "MAT 感应电极" as I5
+I5 --> M : TOUCH
+rectangle "加热过流信号" as I6
+I6 --> M : GPIO 中断
+rectangle "分时复用" as I7
+I7 --> M : 感应采集启动
+rectangle "电源管理" as O0
+M --> O0 : 供电电压，VDD
+rectangle "方向盘加热" as O1
+M --> O1 : 供电电压，MAT 温度
+rectangle "离手检测" as O2
+M --> O2 : 感应数据，温度
+rectangle "SWC开关" as O3
+M --> O3 : C1 电压
+rectangle "故障管理" as O4
+M --> O4 : 电压，温度，过流
+rectangle "输出管理" as O5
+M --> O5 : 过流
+rectangle "引导程序" as O6
+M --> O6 : 供电电压
+@enduml

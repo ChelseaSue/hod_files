@@ -1,0 +1,26 @@
+@startuml
+left to right direction
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam rectangle {
+  BackgroundColor #F5F8FC
+  BorderColor #4A6A8A
+}
+skinparam rectangle<<main>> {
+  BackgroundColor #D6E6F5
+  BorderColor #1F4E79
+}
+hide stereotype
+rectangle "分时复用" as M <<main>>
+rectangle "方向盘加热" as I0
+I0 --> M : 加热请求，占空比
+rectangle "输出管理" as O0
+M --> O0 : 加热时间片：加热输出
+rectangle "输入管理" as O1
+M --> O1 : HOD 时间片：感应采集
+rectangle "离手检测" as O2
+M --> O2 : HOD 时间片
+rectangle "通信" as O3
+M --> O3 : HODSts_CAN
+@enduml
