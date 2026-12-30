@@ -1,0 +1,32 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam SequenceGroupBodyBackgroundColor transparent
+participant "整车 CAN" as VEH
+participant "CAN 网络管理" as NM
+participant "通信诊断调度与休眠" as DIA
+participant "诊断事件管理" as DEM
+participant "非易失存储" as NVM
+participant "加热与 SWC 供电" as OUTP
+participant "CAN 协议栈" as COM
+participant "端口驱动" as PORT
+VEH -> NM : 0x505 NM_ZONE_FTM 停止发送
+NM -> NM : 2000 ms 超时，进入 Prepare Bus-Sleep
+DIA -> COM : 停止应用报文 0x237、0x29F、0x04D、0x7CC
+NM -> NM : 2000 ms 到，进入 Bus-Sleep
+DIA -> NM : CanNm_GetState
+NM --> DIA : Bus-Sleep
+DIA -> NVM : HNVM_stdWriteDTC
+NVM -> DEM : 读取 DTC 状态和扩展数据
+DIA -> DIA : Bus-Sleep 保持 500 ms
+loop 等待写入完成，上限 1 s
+  DIA -> NVM : HNVM_enuIsWritePending
+  NVM --> DIA : 写入状态
+end
+DIA -> OUTP : 关断加热输出和 C4 供电
+DIA -> COM : CanSM_RequestComMode（No Communication）
+DIA -> PORT : DPORT_vidSleepModeSet
+PORT -> PORT : CAN_EN 高，CAN_STB 低，收发器进入睡眠模式
+PORT -> PORT : 收发器关断 INH，LDO 停止输出
+note over DIA, PORT : 控制器下电
+@enduml

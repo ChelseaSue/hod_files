@@ -1,0 +1,40 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+left to right direction
+rectangle "故障管理" as FLT #E2F0D9
+rectangle "任务调度" as OS
+rectangle "应用报文刷新与端到端保护" as E2E
+rectangle "报文信号与诊断数据" as MSG
+rectangle "加热与分时复用" as HEAT
+rectangle "UDS 诊断服务" as DCM
+rectangle "离手检测" as HOD
+rectangle "非易失存储" as NVM
+rectangle "电压监测" as VLT
+rectangle "温度监测" as TMP
+rectangle "SWC 开关通信与识别" as SWC
+rectangle "物理按键监测" as KEY
+rectangle "数字输出" as DIO
+rectangle "ADC 驱动" as ADC
+rectangle "MCU 安全机制" as MFS
+rectangle "看门狗驱动" as WDG
+rectangle "接口门面与协议栈集成" as IFC
+rectangle "公共基础库" as LIB
+OS --> FLT
+E2E <--> FLT
+MSG <--> FLT
+HEAT <--> FLT
+DCM --> FLT
+FLT --> HOD
+FLT --> NVM
+FLT --> VLT
+FLT --> TMP
+FLT --> SWC
+FLT --> KEY
+FLT --> DIO
+FLT --> ADC
+FLT --> MFS
+FLT --> WDG
+FLT --> IFC
+FLT --> LIB
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam linetype ortho
+hide empty description
+left to right direction
+state "HeatOff 单感应" as Off
+state "HeatSlot 加热时间片" as Slot
+state "SenseSlot HOD 时间片" as Sense
+state "HeatInhibit 加热禁能" as Inh
+[*] --> Off : F1
+Off --> Slot : F2
+Slot --> Sense : F3
+Sense --> Slot : F4
+Slot --> Off : F5
+Sense --> Off : F5
+Off --> Inh : F6
+Slot --> Inh : F6
+Sense --> Inh : F6
+Inh --> Off : F7
+Slot --> Slot : F8
+@enduml

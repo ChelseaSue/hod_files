@@ -1,0 +1,41 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam SequenceGroupBodyBackgroundColor transparent
+participant "左、右 SWC" as SW
+participant "UART 驱动" as UART
+participant "SWC 开关通信与识别" as SWC
+participant "物理按键监测" as KEY
+participant "故障管理" as FLT
+participant "报文刷新与 E2E" as E2E
+participant "整车 CAN" as VEH
+loop 20 ms
+  SWC -> UART : UART 0x11、0x21 帧头
+  UART -> SW : 发送
+  SW -> UART : 应答数据
+  UART -> SWC : HSWC_vidUARTIRQHandler，字节入队
+  SWC -> SWC : 校验 PID、校验和、结束字节
+end
+loop 10 ms
+  KEY -> KEY : 采样 C1，判定区间
+end
+SWC -> KEY : HKEY_u8GetKeyState
+alt 单键
+  SWC -> SWC : UART 按下且物理条件成立时输出按下
+else 双键或三键
+  SWC -> SWC : 按组合规则输出，规则外输出未按下
+end
+SWC -> SWC : 按键持续按下 30 s 判定卡滞
+FLT -> SWC : HSWC_enuGetSwcStuckSts
+FLT -> KEY : HKEY_GetKeyErrState
+E2E -> SWC : HSWC_enuGetReceiveSignalVal
+alt SWC 硬线故障或供电短路
+  E2E -> VEH : 0x29F 按键信号=0x0，SWCFailSts=0x1
+  E2E -> VEH : 0x04D 按键信号=0x0
+else 按键卡滞
+  E2E -> VEH : 0x29F 卡滞按键=0x0，SWCFailSts=0x1
+else 无故障
+  E2E -> VEH : 0x29F SWCLe、SWCRi 的 Up、Le、Dwn、Ri、CentPushSwtSts
+  E2E -> VEH : 0x04D SWCLeSts、SWCRiSts、BarTopPressed、BarBtmPressed
+end
+@enduml

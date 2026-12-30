@@ -1,0 +1,20 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam linetype ortho
+hide empty description
+left to right direction
+state "PowerOff 供电关闭" as Poff
+state "Version 版本查询" as Ver
+state "Threshold 阈值写入" as Thr
+state "Cyclic 周期通信" as Cyc
+[*] --> Poff : F1
+Poff --> Ver : F2
+Ver --> Thr : F3
+Ver --> Cyc : F4
+Thr --> Cyc : F5
+Cyc --> Thr : F6
+Cyc --> Poff : F7
+Ver --> Poff : F7
+Thr --> Poff : F7
+@enduml

@@ -1,0 +1,43 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam SequenceGroupBodyBackgroundColor transparent
+participant "整车 CAN" as VEH
+participant "报文刷新与 E2E" as E2E
+participant "加热与分时复用" as HEAT
+participant "电压监测" as VLT
+participant "温度监测" as TMP
+participant "离手检测" as HOD
+participant "数字输出" as DIO
+VEH -> E2E : 0x238 StrWhlHeatCmd=0x1，StrWhlHeatPctSet=X
+E2E -> HEAT : 加热请求和百分比
+HEAT -> VLT : 读取 B1 电压
+HEAT -> TMP : 读取 MAT 温度和 NTC 状态
+HEAT -> HEAT : 11～16 V 持续 200 ms，无加热禁能故障
+loop 200 ms 周期，加热条件成立
+  group 加热时间片 150 ms
+    HEAT -> HOD : AALGO_vidHodStopSamp
+    HEAT -> DIO : 依次打开 5V 供电、低边、12V 供电、Smart IO
+    HEAT -> DIO : 高边导通 150 ms × X%
+    note right of HOD : 保持最近一次离手状态
+    opt 收到新的百分比 Y
+      HEAT -> HEAT : 本周期累计未满 150 ms 时按 Y 执行
+    end
+  end
+  group HOD 时间片 50 ms
+    HEAT -> DIO : 先关高边，再关低边和 12V、5V 供电
+    HEAT -> HOD : AALGO_vidHodStartSamp
+    HOD -> HOD : 采样和离手判定
+    opt 收到新的加热请求
+      HEAT -> HEAT : 记录请求，时间片结束后执行
+    end
+  end
+  E2E -> HEAT : 读取加热状态、百分比、温度
+  E2E -> VEH : 0x237 StrWhlHeatSts=0x1，StrWhlHeatPctSts，StrWhlTempInfo
+end
+VEH -> E2E : 0x238 StrWhlHeatCmd=0x0
+E2E -> HEAT : 关闭请求
+HEAT -> DIO : 关断高边和低边
+HEAT -> HOD : AALGO_vidHodStartSamp
+E2E -> VEH : 0x237 StrWhlHeatSts=0x0，StrWhlHeatPctSts=0x0
+@enduml

@@ -1,0 +1,24 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam linetype ortho
+hide empty description
+left to right direction
+state "Baseline 基准采集" as Base
+state "HoldWait 持握等待" as Hold
+state "SleepMode 睡眠模式" as Slp
+state "NormalMode 识别输出" as Nor
+state "NotAvailable 不可用" as Na
+[*] --> Base : F1
+Base --> Slp : F2
+Base --> Nor : F3
+Base --> Hold : F4
+Hold --> Slp : F5
+Hold --> Nor : F6
+Slp --> Nor : F7
+Nor --> Slp : F8
+Nor --> Na : F9
+Slp --> Na : F9
+Na --> Nor : F10
+Na --> Slp : F11
+@enduml

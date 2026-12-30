@@ -1,0 +1,28 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam SequenceGroupBodyBackgroundColor transparent
+participant "整车 CAN" as VEH
+participant "CAN FD 收发器" as TRX
+participant "通信诊断调度与休眠" as DIA
+participant "时钟、复位与时基" as MCU
+participant "启动编排" as SMI
+participant "CAN 网络管理" as NM
+VEH -> TRX : 0x505 NM_ZONE_FTM
+TRX -> DIA : RXD 唤醒电平
+DIA -> DIA : 确认唤醒
+DIA -> MCU : 软件复位
+MCU -> SMI : 重新启动
+SMI -> TRX : CAN_EN 高，CAN_STB 高，正常模式
+SMI -> SMI : 执行初始化时序
+SMI -> NM : 初始化网络管理
+VEH -> NM : 0x505 NM_ZONE_FTM
+NM -> NM : 进入 Repeat Message
+loop 5 次，间隔 50 ms
+  NM -> VEH : 0x52A NM_SWC
+end
+loop 周期 640 ms
+  NM -> VEH : 0x52A NM_SWC
+end
+NM -> NM : 3200 ms 到，进入 Normal Operation 或 Ready Sleep
+@enduml

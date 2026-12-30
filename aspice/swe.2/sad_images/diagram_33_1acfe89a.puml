@@ -1,0 +1,21 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam SequenceGroupBodyBackgroundColor transparent
+participant "整车 CAN" as VEH
+participant "CAN 协议栈" as COM
+participant "SWC 开关通信与识别" as SWC
+participant "左 SWC" as SWL
+participant "右 SWC" as SWR
+VEH -> COM : 0x173 BackLiDutyCycCmd=X
+SWC -> COM : 读取 BackLiDutyCycCmd
+alt X 为 0～100
+  SWC -> SWC : 下发值为 X
+else X 为 101～127 或 0x173 接收超时
+  SWC -> SWC : 下发值为 0
+end
+loop 20 ms
+  SWC -> SWL : UART 0x10 BackLiDutyCycCmd，PowerSts
+  SWC -> SWR : UART 0x20 BackLiDutyCycCmd，PowerSts
+end
+@enduml

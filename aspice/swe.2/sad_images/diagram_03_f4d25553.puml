@@ -1,0 +1,29 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+left to right direction
+rectangle "ZONE、BCU" as ZONE
+rectangle "诊断仪" as TOOL
+rectangle "左 SWC 模块" as SWL
+rectangle "右 SWC 模块" as SWR
+rectangle "MAT 与加热电路" as MAT
+rectangle "LDO、电压检测、外部看门狗" as LDO
+rectangle "CAN FD 收发器" as TRX
+rectangle "引导程序" as BL
+rectangle "HOD 应用程序" as SW #DDEBF7
+ZONE --> SW : 0x11E、0x13C、0x173、0x238、0x5E0\n0x288、0x3A9、0x3B2、0x505
+SW --> ZONE : 0x237、0x29F、0x04D、0x7CC、0x52A
+TOOL --> SW : 0x62A、0x601
+SW --> TOOL : 0x6AA
+SW --> SWL : UART 0x10、0x11 帧头、0x1A 帧头、0x1E
+SWL --> SW : UART 0x11、0x1A 应答，C1 电压
+SW --> SWR : UART 0x20、0x21 帧头、0x2A 帧头、0x2E
+SWR --> SW : UART 0x21、0x2A 应答
+SW --> MAT : 高边、低边、升压控制
+MAT --> SW : 感应信号、NTC 电压、低边过流中断
+SW --> LDO : 5V_EN、看门狗使能、喂狗
+LDO --> SW : 5 V 回采、复位
+SW --> TRX : STB、EN
+SW --> BL : 重编程标志、重编程计数
+BL --> SW : 跳转、复位原因
+@enduml

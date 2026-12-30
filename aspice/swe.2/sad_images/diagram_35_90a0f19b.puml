@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam SequenceGroupBodyBackgroundColor transparent
+participant "电压监测" as VLT
+participant "故障管理" as FLT
+participant "报文刷新与 E2E" as E2E
+participant "报文信号与诊断数据" as MSG
+participant "数字输出" as DIO
+participant "整车 CAN" as VEH
+participant "LDO" as LDO
+loop 5 ms
+  VLT -> VLT : 采样 LDO 输出
+end
+alt 4.8～5.2 V 持续 200 ms
+  MSG -> VEH : 0x7CC LDO_OvervoltageErr=0x0，LDO_UndervoltageErr=0x0
+else 大于 5.2 V 或小于 4.8 V 持续 200 ms
+  FLT -> VLT : HVLT_enuGetDefectState
+  FLT -> FLT : 记录确认时刻
+  E2E -> VEH : 0x237 HODErrSts_CAN=0xB，HODRespErr_CAN=0x1，HODSts_CAN=0x3
+  E2E -> VEH : 0x29F SWCFailSts=0x1，SWCLe_CentPushSwtSts=0x0
+  MSG -> VEH : 0x7CC LDO_OvervoltageErr 或 LDO_UndervoltageErr=0x1
+  FLT -> FLT : 确认后 150～200 ms
+  FLT -> DIO : AFATLT_vidLDOErrHandle，5V_EN 置高
+  DIO -> LDO : 关断输出，MCU 断电
+end
+@enduml

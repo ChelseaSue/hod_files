@@ -1,0 +1,38 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam SequenceGroupBodyBackgroundColor transparent
+participant "过流中断" as ISR
+participant "加热与分时复用" as HEAT
+participant "离手检测" as HOD
+participant "温度监测" as TMP
+participant "数字输出" as DIO
+participant "故障管理" as FLT
+participant "报文刷新与 E2E" as E2E
+participant "整车 CAN" as VEH
+ISR -> HEAT : AHMOD_vidOperationIo，过流计数加 1
+HEAT -> HOD : AALGO_enuGetIQValFilter
+alt 连续 3 次低边过流且 I 大于 16000、Q 小于 100
+  HEAT -> HEAT : 判定 MAT 过流
+else 感应过程中 I 大于 16000 且 Q 小于 100 持续 30 ms
+  HEAT -> HEAT : 判定 MAT 短路
+else 感应过程中 I 小于 100 且 Q 小于 100 持续 30 ms
+  HEAT -> HEAT : 判定 MAT 开路
+else MAT 温度不低于 65 ℃ 持续 200 ms
+  TMP -> HEAT : MAT 温度
+  HEAT -> HEAT : 判定过温
+else A2 不低于 4.87 V 或不高于 0.3 V 持续 200 ms
+  TMP -> HEAT : NTC 开路或短路
+end
+HEAT -> DIO : 关断高边和低边
+loop 禁能期间
+  HEAT -> DIO : 回读输出引脚
+end
+FLT -> HEAT : 查询故障状态
+FLT -> FLT : 仲裁 HODErrSts_CAN
+E2E -> HEAT : AHODM_GetStrWhlHeatErro
+E2E -> VEH : 0x237 StrWhlHeatErr，StrWhlHeatSts=0x0，HODErrSts_CAN，HODSts_CAN
+E2E -> VEH : 0x7CC MATOpenErr_Zone1，StrWhlHeat_ShortGNDErr，NTC_OpenErr，NTC_ShortGNDErr
+HEAT -> HEAT : 恢复条件满足后清除故障
+HEAT -> HEAT : 重新判断加热开启条件
+@enduml

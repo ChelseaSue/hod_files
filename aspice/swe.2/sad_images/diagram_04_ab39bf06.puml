@@ -1,0 +1,26 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam linetype ortho
+hide empty description
+left to right direction
+state "Init 初始化" as Init
+state "Normal 正常" as Normal
+state "Degraded 降级" as Degraded
+state "CommOff 通信关闭" as CommOff
+state "Programming 编程" as Programming
+state "Sleep 休眠" as Sleep
+[*] --> Init : C1
+Init --> Init : C2
+Init --> Normal : C3
+Normal --> Degraded : C4
+Degraded --> Normal : C5
+Normal --> CommOff : C6
+Degraded --> CommOff : C6
+CommOff --> Normal : C7
+Normal --> Programming : C8
+Programming --> Init : C9
+Normal --> Sleep : C10
+Sleep --> Init : C11
+Normal --> Init : C12
+@enduml

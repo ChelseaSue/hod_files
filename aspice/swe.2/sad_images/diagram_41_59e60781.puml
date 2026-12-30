@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam SequenceGroupBodyBackgroundColor transparent
+participant "任务调度" as OS
+participant "被监控任务" as TSK
+participant "任务存活监控" as SWD
+participant "看门狗驱动" as WDG
+participant "内部看门狗" as IWD
+participant "外部看门狗" as XWD
+participant "MCU" as MCU
+loop 各任务周期
+  OS -> TSK : 派发任务
+  TSK -> SWD : SWDM_enuUpdateActivity
+end
+loop 20 ms
+  OS -> WDG : DWDG_vidTrigger
+  WDG -> XWD : 翻转喂狗信号
+  OS -> SWD : SWDM_vidRunnable
+end
+alt 100 ms 窗口内全部实体存活
+  SWD -> WDG : 允许刷新
+  WDG -> IWD : 刷新
+else 有实体未存活
+  SWD -> SWD : 不允许刷新
+  IWD -> MCU : 400 ms 超时，复位
+end
+opt 任务调度停止
+  XWD -> MCU : 360 ms 超时，RESETB 复位
+end
+MCU -> WDG : 复位后读取复位原因
+WDG -> WDG : 看门狗故障供故障管理查询
+@enduml

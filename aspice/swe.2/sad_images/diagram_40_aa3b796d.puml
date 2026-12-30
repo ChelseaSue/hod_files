@@ -1,0 +1,35 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam SequenceGroupBodyBackgroundColor transparent
+participant "使用者组件" as USER
+participant "非易失存储" as NVM
+participant "DFlash 驱动" as EEP
+participant "DFlash" as DF
+participant "故障管理" as FLT
+group 上电恢复
+  NVM -> EEP : 读取主区最新记录
+  EEP -> DF : 读
+  alt 主区校验通过
+    NVM -> NVM : 建立 RAM 镜像
+  else 主区校验错误
+    NVM -> EEP : 读取备份区最新记录
+    alt 备份区校验通过
+      NVM -> NVM : 建立 RAM 镜像，请求回写主区
+    else 备份区校验错误
+      NVM -> NVM : 使用 ROM 默认值
+      FLT -> NVM : HNVM_enuGetEepErrtState
+    end
+  end
+end
+group 运行期写入
+  USER -> NVM : HNVM_enuWriteById
+  NVM -> NVM : 更新 RAM 镜像，置写入请求
+  loop 每 10 ms 一步
+    NVM -> EEP : 擦除或编程主区下一条记录
+    EEP -> DF : 擦除、编程、回读比较
+    EEP --> NVM : 结果，失败时重试
+    NVM -> EEP : 主区完成后写备份区
+  end
+end
+@enduml

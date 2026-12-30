@@ -1,0 +1,39 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam SequenceGroupBodyBackgroundColor transparent
+participant "引导程序" as BOOT
+participant "启动编排" as SMI
+participant "MCU 安全机制" as MFS
+participant "驱动层" as DRV
+participant "离手检测" as HOD
+participant "CAN 协议栈" as COM
+participant "监测与存储" as MON
+participant "任务调度" as OS
+participant "整车 CAN" as VEH
+BOOT -> BOOT : 检查重编程标志和应用有效标志
+BOOT -> SMI : 跳转应用程序
+SMI -> SMI : 配置外部晶振和 PLL，等待锁定
+SMI -> MFS : DMFS_vidStartupTest
+alt 自检失败或时钟未锁定
+  MFS -> MFS : 记录复位原因，软件复位
+else 自检通过
+  SMI -> DRV : 喂外部看门狗
+  SMI -> DRV : 初始化端口、看门狗、DFlash、ADC、UART、中断
+  note right of DRV : 收发器正常模式\nC4 和加热输出禁能
+  SMI -> HOD : AALGO_vidHodInit
+  HOD -> HOD : 启动 2.5 s 空盘基准采集
+  SMI -> DRV : 刷新看门狗
+  SMI -> COM : 初始化 CAN、CanIf、CanTp、CanSM、CanNm、Com、Dem、Dcm
+  SMI -> MON : 初始化电压、温度监测，恢复 NVM 数据
+  SMI -> MFS : DMFS_vidScmCheck
+  SMI -> OS : 启动 1 ms 时基，激活 21 个任务
+  SMI -> SMI : 打开全局中断
+  loop 主循环
+    OS -> OS : 派发就绪任务
+  end
+  COM -> VEH : 0x52A NM_SWC
+  COM -> VEH : 0x237 HODSts_CAN=0x0，StrWhlHeatSts=0x0
+  COM -> VEH : 0x29F、0x04D 初始值或真实值
+end
+@enduml

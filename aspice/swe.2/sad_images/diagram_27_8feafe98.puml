@@ -1,0 +1,39 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam SequenceGroupBodyBackgroundColor transparent
+participant "故障管理" as FLT
+participant "MCU 安全机制" as MFS
+participant "芯片功能安全库" as SAF
+participant "ADC 驱动" as ADC
+participant "非易失存储" as NVM
+participant "离手检测" as HOD
+participant "报文刷新与 E2E" as E2E
+participant "整车 CAN" as VEH
+group 上电自检，初始化完成后执行一次
+  NVM -> NVM : 连续 3 次读取并校验 EEPROM
+  ADC -> ADC : 连续 3 次检查转换时间小于 2 ms 和 1 V 参考电压
+  MFS -> MFS : 连续 3 次检查晶振和稳压器
+  MFS -> MFS : 连续 3 次比对看门狗时钟与低功耗定时器时钟的频率倍数
+  FLT -> NVM : HNVM_enuGetEepErrtState
+  FLT -> ADC : DADC_u8GetADCErrorState
+  FLT -> MFS : DMFS_enuGetCPUErr
+end
+loop 运行期自检，200 ms 一轮
+  FLT -> MFS : DMFS_vidhandleOperation，每 10 ms 一步
+  MFS -> SAF : 内核自检、时钟监控、ECC 和 ERM 计数、寄存器回读和 CRC、FHU 状态
+  SAF --> MFS : 结果
+  FLT -> HOD : AALGO_enuGetTouchErr
+  FLT -> ADC : DADC_u8GetADCErrorState
+end
+alt 内核自检失败，或时钟异常、Flash 多位 ECC 200 ms 内 3 次
+  MFS -> MFS : 关断加热高边和低边，记录复位原因，复位 MCU
+else 安全寄存器不一致
+  MFS -> MFS : 重新写入，200 ms 内 3 次时上报故障
+  E2E -> VEH : 0x237 HODErrSts_CAN=0xB，0x29F SWCFailSts=0x1
+else 其他故障
+  FLT -> FLT : 按优先级仲裁
+  E2E -> FLT : 读取 HODErrSts、HODRespErr
+  E2E -> VEH : 0x237 HODErrSts_CAN，HODRespErr_CAN
+end
+@enduml

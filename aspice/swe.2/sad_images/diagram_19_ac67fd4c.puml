@@ -1,0 +1,28 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+left to right direction
+rectangle "通信诊断调度与休眠" as DIA #E2F0D9
+rectangle "任务调度" as OS
+rectangle "报文信号与诊断数据" as MSG
+rectangle "应用报文刷新与端到端保护" as E2E
+rectangle "CAN 通信协议栈" as COM
+rectangle "CAN 网络管理" as NM
+rectangle "UDS 诊断服务" as DCM
+rectangle "诊断事件管理" as DEM
+rectangle "非易失存储" as NVM
+rectangle "端口驱动" as PORT
+rectangle "看门狗驱动" as WDG
+rectangle "接口门面与协议栈集成" as IFC
+OS --> DIA
+DIA --> MSG
+DIA --> E2E
+DIA --> COM
+DIA --> NM
+DIA --> DCM
+DIA --> DEM
+DIA --> NVM
+DIA --> PORT
+DIA --> WDG
+DIA --> IFC
+@enduml

@@ -1,0 +1,23 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam linetype ortho
+hide empty description
+left to right direction
+state "BusSleep 总线休眠" as Bsm
+state "RepeatMessage 重复报文" as Rms
+state "NormalOperation 正常运行" as Nos
+state "ReadySleep 准备休眠" as Rss
+state "PrepareBusSleep 预休眠" as Pbs
+[*] --> Bsm : F1
+Bsm --> Rms : F2
+Rms --> Nos : F3
+Rms --> Rss : F4
+Nos --> Rss : F5
+Rss --> Nos : F6
+Nos --> Rms : F7
+Rss --> Rms : F7
+Rss --> Pbs : F8
+Pbs --> Rms : F9
+Pbs --> Bsm : F10
+@enduml

@@ -1,0 +1,30 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+left to right direction
+actor "驾驶员" as DRV
+actor "整车控制器 ZONE" as ZONE
+actor "售后与产线诊断仪" as TOOL
+rectangle "HOD 软件" as SW {
+  usecase "识别离手状态" as U1
+  usecase "方向盘加热" as U2
+  usecase "识别左右开关按键" as U3
+  usecase "调节开关背光" as U4
+  usecase "报告故障和降级" as U5
+  usecase "网络休眠与唤醒" as U6
+  usecase "诊断与读取数据" as U7
+  usecase "软件刷写" as U8
+}
+DRV --> U1
+DRV --> U3
+ZONE --> U1
+ZONE --> U2
+ZONE --> U4
+U5 --> ZONE
+ZONE --> U6
+TOOL --> U7
+TOOL --> U8
+U1 ..> U5 : 包含
+U2 ..> U5 : 包含
+U3 ..> U5 : 包含
+@enduml

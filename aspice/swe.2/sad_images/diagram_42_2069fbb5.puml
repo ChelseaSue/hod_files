@@ -1,0 +1,47 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam SequenceGroupBodyBackgroundColor transparent
+participant "启动编排" as SMI
+participant "看门狗驱动" as WDG
+participant "非初始化 RAM" as RAM
+participant "内部看门狗" as IWD
+participant "外部看门狗" as XWD
+participant "MCU" as MCU
+participant "故障管理" as FLT
+SMI -> WDG : DWDG_vidLatentFaultTest
+WDG -> RAM : 读取复位原因和诊断进行中状态
+alt 冷启动
+  WDG -> XWD : PA12 置高，使能外部看门狗
+  WDG -> RAM : 记录内部看门狗诊断进行中
+  WDG -> XWD : 继续喂狗
+  WDG -> IWD : 停止刷新
+  alt 400 ms 内复位
+    IWD -> MCU : 预期复位，重新启动
+  else 400 ms±1% 后没有复位
+    WDG -> IWD : 复位看门狗模块并重新配置
+  end
+  WDG -> RAM : 记录外部看门狗诊断进行中
+  WDG -> IWD : 继续刷新
+  WDG -> XWD : 停止喂狗
+  alt 360 ms 内复位
+    XWD -> MCU : RESETB 预期复位，重新启动
+  else 360 ms 后没有复位
+    WDG -> XWD : 恢复喂狗
+    WDG -> RAM : 清除诊断进行中状态
+    WDG -> WDG : 判定外部看门狗潜伏故障
+  end
+else 内部看门狗复位，且内部诊断进行中
+  WDG -> RAM : 内部诊断通过，清除状态
+  WDG -> WDG : 继续外部看门狗诊断
+else 外部看门狗复位，且外部诊断进行中
+  WDG -> RAM : 外部诊断通过，清除状态，不再诊断
+else 看门狗复位，且没有诊断进行中状态
+  WDG -> WDG : 判定异常复位，不执行诊断
+else 其他复位
+  WDG -> WDG : 不执行诊断
+end
+WDG --> SMI : 继续初始化
+FLT -> WDG : DCFS_enuGetWdgErrDiag
+FLT -> FLT : 潜伏故障或异常复位时 HODErrSts_CAN=0x3
+@enduml

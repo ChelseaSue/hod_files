@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+left to right direction
+rectangle "PFlash 224 KB" as P {
+  rectangle "0x00000000～0x00009FFF\n引导程序 40 KB" as P1 #FCE4D6
+  rectangle "0x0000A000～0x00037FFF\n应用程序 184 KB" as P2 #E2F0D9
+}
+rectangle "DFlash 32 KB" as D {
+  rectangle "0x10000000～0x10003FFF\n引导程序密码算法 16 KB" as D1 #FCE4D6
+  rectangle "0x10004000～0x10004FFF\n应用参数主区 4 KB" as D2 #E2F0D9
+  rectangle "0x10005000～0x10005FFF\n应用参数备份区 4 KB" as D3 #E2F0D9
+  rectangle "0x10006000～0x100067FF\n重编程标志、生产信息、计数 2 KB" as D4 #DDEBF7
+  rectangle "0x10006800～0x100077FF\nDTC 4 KB" as D5 #E2F0D9
+  rectangle "0x10007800～0x10007FFF\n引导程序元数据 2 KB" as D6 #FCE4D6
+}
+rectangle "SRAM 16 KB" as R {
+  rectangle "0x20000000\n向量表与非初始化区" as R1 #DDEBF7
+  rectangle "0x200000E0\n应用数据 13216 字节" as R2 #E2F0D9
+  rectangle "0x20003480\n主堆栈 2944 字节" as R3 #FFF2CC
+}
+P1 -[hidden]- P2
+D1 -[hidden]- D2
+R1 -[hidden]- R2
+@enduml

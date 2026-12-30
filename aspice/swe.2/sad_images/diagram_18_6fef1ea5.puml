@@ -1,0 +1,24 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+left to right direction
+rectangle "应用报文刷新与端到端保护" as E2E #E2F0D9
+rectangle "通信诊断调度与休眠" as DIA
+rectangle "故障管理" as FLT
+rectangle "报文信号与诊断数据" as MSG
+rectangle "加热与分时复用" as HEAT
+rectangle "CAN 通信协议栈" as COM
+rectangle "SWC 开关通信与识别" as SWC
+rectangle "物理按键监测" as KEY
+rectangle "接口门面与协议栈集成" as IFC
+rectangle "公共基础库" as LIB
+DIA --> E2E
+FLT <--> E2E
+MSG <--> E2E
+E2E --> HEAT
+E2E --> COM
+E2E --> SWC
+E2E --> KEY
+E2E --> IFC
+E2E --> LIB
+@enduml

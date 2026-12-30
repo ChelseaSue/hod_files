@@ -1,0 +1,39 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam SequenceGroupBodyBackgroundColor transparent
+participant "整车 CAN" as VEH
+participant "CAN 协议栈" as COM
+participant "报文刷新与 E2E" as E2E
+participant "报文信号与诊断数据" as MSG
+participant "离手检测" as HOD
+participant "感应触摸库" as TCH
+participant "温度监测" as TMP
+VEH -> COM : 0x238 HODFuncReq_CAN
+E2E -> COM : 读取 0x238，校验 CRC 和计数器
+E2E -> MSG : HODFuncReq_CAN
+loop 1 ms
+  HOD -> TCH : 启动感应转换
+  TCH --> HOD : 感应原始值
+  HOD -> TMP : 读取 MAT 滤波温度
+  HOD -> HOD : 滤波、温度补偿、基准跟踪
+  alt 变化量不小于 Hands On 阈值
+    HOD -> HOD : 状态为 Hands On
+  else 变化量小于阈值减迟滞
+    HOD -> HOD : 状态为 Hands Off
+  else 处于迟滞区间
+    HOD -> HOD : 保持上一状态
+  end
+end
+E2E -> MSG : AMSG_u8E2eGetHODStsSignal
+MSG -> HOD : AALGO_u8GetHandsState
+alt HODRespErr_CAN=0x1
+  MSG --> E2E : 0x3 Hands Not Available
+else HODFuncReq_CAN=0x1 且 0x238 未超时
+  MSG --> E2E : 0x2 Hands On 或 0x0 Hands Off
+else 其他情况
+  MSG --> E2E : 0x0 Hands Off
+end
+E2E -> COM : 写入信号、计数器和 CRC
+COM -> VEH : 0x237 HODSts_CAN
+@enduml

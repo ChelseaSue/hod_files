@@ -1,0 +1,26 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+left to right direction
+rectangle "非易失存储" as NVM #E2F0D9
+rectangle "启动编排" as SMI
+rectangle "任务调度" as OS
+rectangle "报文信号与诊断数据" as MSG
+rectangle "UDS 诊断服务" as DCM
+rectangle "离手检测" as HOD
+rectangle "通信诊断调度与休眠" as DIA
+rectangle "故障管理" as FLT
+rectangle "DFlash 驱动" as EEP
+rectangle "接口门面与协议栈集成" as IFC
+rectangle "公共基础库" as LIB
+SMI --> NVM
+OS --> NVM
+MSG --> NVM
+DCM --> NVM
+HOD --> NVM
+DIA --> NVM
+FLT --> NVM
+NVM --> EEP
+NVM --> IFC
+NVM --> LIB
+@enduml

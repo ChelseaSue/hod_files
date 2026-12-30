@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+folder "HOD_Phoenix/Source" as SRC {
+  folder "APP" as D1 {
+    file "AALGO、AHODM、FAULTM\nAMSG、E2E、DIAP" as F1
+  }
+  folder "BSW" as D2 {
+    file "Bsw、Callout、Config、Crc、DMEM" as F2
+  }
+  folder "HAL" as D3 {
+    file "HVLT、HTEMP、HTEMPRAG、HSWC\nHKEY、HNVM、HTOUCH、HDIO、LDEM" as F3
+  }
+  folder "MCAL" as D4 {
+    file "Adc、Can、Eep、ISR、Mcu、Gpt\nMFS、Port、UART、Wdg" as F4
+  }
+  folder "Platform" as D5 {
+    file "HTOS、SWC_ASPU、SWC_SMIC、SWC_SWDM\nCVM012x、LFIL、LMATH、Util" as F5
+  }
+}
+folder "bootloader" as BL {
+  file "引导程序工程" as F6
+}
+D1 ..> D2
+D1 ..> D3
+D1 ..> D4
+D2 ..> D4
+D3 ..> D4
+D4 ..> D5
+BL ..> D5 : 使用同一版本 SDK
+@enduml

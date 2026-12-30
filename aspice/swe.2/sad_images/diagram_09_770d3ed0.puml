@@ -1,0 +1,68 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam rectangle {
+  BorderColor #555555
+}
+package "应用层" as LAPP {
+  rectangle "离手检测" as HOD #E2F0D9
+  rectangle "加热与分时复用" as HEAT #E2F0D9
+  rectangle "故障管理" as FLT #E2F0D9
+  rectangle "报文信号与诊断数据" as MSG #E2F0D9
+  rectangle "应用报文刷新与端到端保护" as E2E #E2F0D9
+  rectangle "通信诊断调度与休眠" as DIA #E2F0D9
+}
+package "服务层" as LSVC {
+  rectangle "任务调度" as OS #DDEBF7
+  rectangle "启动编排" as SMI #DDEBF7
+  rectangle "任务存活监控" as SWD #DDEBF7
+  rectangle "CAN 通信协议栈" as COM #FCE4D6
+  rectangle "CAN 网络管理" as NM #FCE4D6
+  rectangle "UDS 诊断服务" as DCM #FCE4D6
+  rectangle "诊断事件管理" as DEM #FCE4D6
+  rectangle "非易失存储" as NVM #E2F0D9
+  rectangle "编程请求" as BRQ #FCE4D6
+}
+package "硬件抽象层" as LHAL {
+  rectangle "电压监测" as VLT #DDEBF7
+  rectangle "温度监测" as TMP #DDEBF7
+  rectangle "SWC 开关通信与识别" as SWC #E2F0D9
+  rectangle "物理按键监测" as KEY #E2F0D9
+  rectangle "感应触摸库" as TCH #FCE4D6
+  rectangle "数字输出" as DIO #DDEBF7
+}
+package "微控制器抽象层" as LMCAL {
+  rectangle "ADC 驱动" as ADC #DDEBF7
+  rectangle "CAN 控制器驱动" as CAN #FCE4D6
+  rectangle "DFlash 驱动" as EEP #DDEBF7
+  rectangle "中断管理" as ISR #DDEBF7
+  rectangle "时钟、复位与时基" as MCU #DDEBF7
+  rectangle "MCU 安全机制" as MFS #DDEBF7
+  rectangle "端口驱动" as PORT #DDEBF7
+  rectangle "UART 驱动" as UART #DDEBF7
+  rectangle "看门狗驱动" as WDG #DDEBF7
+}
+package "芯片支持层" as LCHIP {
+  rectangle "芯片外设驱动库" as SDK #FCE4D6
+  rectangle "芯片功能安全库" as SAF #FCE4D6
+}
+package "横切层" as LCOM {
+  rectangle "接口门面与协议栈集成" as IFC #E2F0D9
+  rectangle "公共基础库" as LIB #DDEBF7
+}
+package "引导程序层" as LBOOT {
+  rectangle "引导程序" as BOOT #FCE4D6
+}
+LAPP -down-> LSVC
+LAPP -down-> LHAL
+LAPP -down-> LMCAL
+LSVC -down-> LHAL
+LSVC -down-> LMCAL
+LSVC -down-> LCHIP
+LHAL -down-> LMCAL
+LHAL -down-> LCHIP
+LMCAL -down-> LCHIP
+LBOOT -down-> LCHIP
+@enduml

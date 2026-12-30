@@ -1,0 +1,8 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+left to right direction
+rectangle "接口门面与协议栈集成" as IFC #E2F0D9
+rectangle "UDS 诊断服务" as DCM
+DCM --> IFC
+@enduml

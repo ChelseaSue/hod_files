@@ -1,0 +1,20 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+left to right direction
+rectangle "物理按键监测" as KEY #E2F0D9
+rectangle "任务调度" as OS
+rectangle "SWC 开关通信与识别" as SWC
+rectangle "应用报文刷新与端到端保护" as E2E
+rectangle "故障管理" as FLT
+rectangle "报文信号与诊断数据" as MSG
+rectangle "ADC 驱动" as ADC
+rectangle "接口门面与协议栈集成" as IFC
+OS --> KEY
+SWC --> KEY
+E2E --> KEY
+FLT --> KEY
+MSG --> KEY
+KEY --> ADC
+KEY --> IFC
+@enduml

@@ -1,0 +1,30 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+left to right direction
+rectangle "加热与分时复用" as HEAT #E2F0D9
+rectangle "任务调度" as OS
+rectangle "中断管理" as ISR
+rectangle "端口驱动" as PORT
+rectangle "应用报文刷新与端到端保护" as E2E
+rectangle "故障管理" as FLT
+rectangle "报文信号与诊断数据" as MSG
+rectangle "离手检测" as HOD
+rectangle "电压监测" as VLT
+rectangle "温度监测" as TMP
+rectangle "数字输出" as DIO
+rectangle "接口门面与协议栈集成" as IFC
+rectangle "公共基础库" as LIB
+OS --> HEAT
+ISR --> HEAT
+PORT <--> HEAT
+E2E --> HEAT
+FLT <--> HEAT
+MSG <--> HEAT
+HEAT --> HOD
+HEAT --> VLT
+HEAT --> TMP
+HEAT --> DIO
+HEAT --> IFC
+HEAT --> LIB
+@enduml

@@ -1,0 +1,37 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam SequenceGroupBodyBackgroundColor transparent
+participant "整车 CAN" as VEH
+participant "CAN 控制器驱动" as CAN
+participant "CAN 协议栈" as COM
+participant "报文刷新与 E2E" as E2E
+participant "报文信号与诊断数据" as MSG
+participant "故障管理" as FLT
+group 接收
+  VEH -> CAN : 0x11E、0x13C、0x173、0x238
+  CAN -> COM : 接收中断，更新信号缓存
+  E2E -> COM : 读取信号
+  E2E -> E2E : 校验 ZONE_13C_CRC、ZONE_238_CRC 和计数器
+  alt 校验通过
+    E2E -> E2E : 更新应用输入数据
+  else CRC 错误 1 帧或计数器错误连续 5 帧
+    E2E -> E2E : 丢弃数据，记录故障
+  end
+  COM -> MSG : 接收超时通知
+  FLT -> E2E : E2E_enuGetCanCommenStat
+  FLT -> MSG : AMSG_enuGetLoseErrtState
+  FLT -> FLT : HODErrSts_CAN=0xC
+end
+group 发送
+  loop 5 ms
+    E2E -> E2E : 组装信号，更新计数器和 CRC
+    E2E -> COM : Com_SendSignal
+  end
+  COM -> CAN : 按周期发送
+  CAN -> VEH : 0x04D 10 ms
+  CAN -> VEH : 0x29F 20 ms，SWC_29F_CRC、SWC_29F_MsgCntr
+  CAN -> VEH : 0x237 100 ms，HOD_237_CRC、HOD_237_MsgCntr
+  CAN -> VEH : 0x7CC 50 ms
+end
+@enduml

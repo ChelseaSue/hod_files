@@ -1,0 +1,40 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam SequenceGroupBodyBackgroundColor transparent
+participant "电压监测" as VLT
+participant "报文信号与诊断数据" as MSG
+participant "通信诊断调度与休眠" as DIA
+participant "故障管理" as FLT
+participant "加热与分时复用" as HEAT
+participant "SWC 开关通信与识别" as SWC
+participant "报文刷新与 E2E" as E2E
+participant "整车 CAN" as VEH
+loop 5 ms
+  VLT -> VLT : 采样和滤波 B1
+end
+alt 欠压：6～8.5 V 持续 200 ms
+  FLT -> VLT : HVLT_enuGetDefectState
+  FLT -> SWC : PowerSts=0x0
+  E2E -> VEH : 0x237 HODErrSts_CAN=0x8，HODRespErr_CAN=0x1，HODSts_CAN=0x3
+else 过压：16.5～18.5 V 持续 1300 ms，或大于 18.5 V 持续 100 ms
+  FLT -> VLT : HVLT_enuGetDefectState
+  HEAT -> HEAT : 禁能加热
+  FLT -> SWC : PowerSts=0x0
+  E2E -> VEH : 0x237 HODErrSts_CAN=0x9，HODRespErr_CAN=0x1，HODSts_CAN=0x3，StrWhlHeatPctSts=0x0
+else 供电过低 5.7～6 V 或过高 18 V 以上，持续 1 s
+  DIA -> MSG : AMSG_bolComJudgeVltLevel
+  MSG -> VLT : 读取 B1
+  DIA -> DIA : CanSM 请求 No Communication
+  SWC -> SWC : 关闭 C4 供电
+end
+alt 不低于 6.5 V 或不高于 17.5 V，持续 1 s
+  DIA -> DIA : CanSM 请求 Full Communication
+end
+alt 9～16 V 持续 200 ms
+  FLT -> FLT : 清除欠压、过压故障
+  FLT -> SWC : PowerSts=0x1
+  SWC -> SWC : 恢复 C4 供电
+  HEAT -> HEAT : 重新判断加热开启条件
+end
+@enduml

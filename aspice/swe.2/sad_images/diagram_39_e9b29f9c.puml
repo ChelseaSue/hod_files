@@ -1,0 +1,40 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam SequenceGroupBodyBackgroundColor transparent
+participant "诊断仪" as TOOL
+participant "UDS 诊断服务" as DCM
+participant "报文信号与诊断数据" as MSG
+participant "故障管理" as FLT
+participant "编程请求" as BRQ
+participant "引导程序" as BOOT
+participant "Flash" as FLS
+TOOL -> DCM : 10 03 扩展会话
+TOOL -> DCM : 31 01 02 03
+DCM -> MSG : 检查供电 9～16 V、车速不大于 3 km/h
+DCM --> TOOL : 71 01 02 03 结果
+TOOL -> DCM : 10 02 编程会话
+DCM -> FLT : FAULTM_bCheckSession1002Condition
+DCM -> BRQ : Boot_ReprogramCallBack
+BRQ -> FLS : 重编程计数加 1，写重编程标志
+BRQ -> BOOT : 软件复位
+BOOT -> FLS : 读取并清除重编程标志
+BOOT --> TOOL : 50 02
+TOOL -> BOOT : 27 07、27 08 安全访问 Level 4
+TOOL -> BOOT : 2E F15A 写指纹
+TOOL -> BOOT : 34、36、37 下载 Flash Driver
+TOOL -> BOOT : 31 01 FF 00 擦除
+BOOT -> FLS : 清除应用有效标志，擦除应用区
+TOOL -> BOOT : 34、36、37 下载应用程序
+BOOT -> FLS : 编程
+TOOL -> BOOT : 31 01 02 02 内存校验
+BOOT -> BOOT : RSA3072 签名校验
+TOOL -> BOOT : 31 01 FF 01 编程依赖性检查
+alt 校验通过
+  BOOT -> FLS : 写应用有效标志
+  TOOL -> BOOT : 11 01 复位
+  BOOT -> BOOT : 复位后校验并跳转应用程序
+else 校验失败或中断
+  BOOT -> BOOT : 停留在引导程序，等待重新刷写
+end
+@enduml

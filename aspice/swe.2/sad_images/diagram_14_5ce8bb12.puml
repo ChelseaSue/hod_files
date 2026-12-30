@@ -1,0 +1,28 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+left to right direction
+rectangle "离手检测" as HOD #E2F0D9
+rectangle "启动编排" as SMI
+rectangle "任务调度" as OS
+rectangle "报文信号与诊断数据" as MSG
+rectangle "加热与分时复用" as HEAT
+rectangle "故障管理" as FLT
+rectangle "非易失存储" as NVM
+rectangle "温度监测" as TMP
+rectangle "感应触摸库" as TCH
+rectangle "ADC 驱动" as ADC
+rectangle "接口门面与协议栈集成" as IFC
+rectangle "公共基础库" as LIB
+SMI --> HOD
+OS --> HOD
+MSG --> HOD
+HEAT --> HOD
+FLT --> HOD
+HOD --> NVM
+HOD --> TMP
+HOD --> TCH
+HOD --> ADC
+HOD --> IFC
+HOD --> LIB
+@enduml

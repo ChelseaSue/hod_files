@@ -1,0 +1,23 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam SequenceGroupBodyBackgroundColor transparent
+participant "内核、MPU、FHU" as CORE
+participant "中断管理" as ISR
+participant "MCU 安全机制" as MFS
+participant "加热输出引脚" as OUTP
+participant "非初始化 RAM" as RAM
+participant "启动编排" as SMI
+participant "故障管理" as FLT
+alt 越权访问或内核异常
+  CORE -> ISR : HardFault
+else 安全机制报警
+  CORE -> ISR : NMI
+end
+ISR -> MFS : DMFS_vidCoreExceptionHandler
+MFS -> OUTP : 写寄存器关断高边和低边
+MFS -> RAM : 保存复位原因
+MFS -> MFS : 复位 MCU
+MFS -> SMI : 重新初始化
+FLT -> RAM : 读取复位原因
+@enduml

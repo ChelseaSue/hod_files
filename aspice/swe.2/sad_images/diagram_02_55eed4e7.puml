@@ -1,0 +1,30 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+node "MCU CVM0129CVLF" as MCU {
+  node "PFlash 224 KB" as PF {
+    artifact "引导程序映像\n0x00000000，40 KB" as FBL
+    artifact "应用程序映像\n0x0000A000，184 KB" as APP
+  }
+  node "DFlash 32 KB" as DF {
+    artifact "引导程序密码算法\n16 KB" as SEC
+    artifact "应用参数主区与备份区\n8 KB" as NV
+    artifact "重编程标志、DTC、引导程序元数据\n8 KB" as META
+  }
+  node "SRAM 16 KB" as RAM {
+    artifact "运行数据与堆栈" as DAT
+  }
+}
+node "CAN FD 收发器" as TRX
+node "左、右 SWC 模块" as SWC
+node "整车网络与诊断仪" as VEH
+FBL --> SEC : 签名校验
+FBL --> META : 标志、计数、指纹
+APP --> NV : 参数
+APP --> META : DTC、重编程请求
+APP --> DAT
+APP --> TRX : FlexCAN
+FBL --> TRX : FlexCAN
+TRX --> VEH : CAN FD 2 Mbit/s
+APP --> SWC : UART 19200 bit/s
+@enduml

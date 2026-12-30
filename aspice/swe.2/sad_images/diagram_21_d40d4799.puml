@@ -1,0 +1,30 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+left to right direction
+rectangle "SWC 开关通信与识别" as SWC #E2F0D9
+rectangle "任务调度" as OS
+rectangle "UART 驱动" as UART
+rectangle "中断管理" as ISR
+rectangle "应用报文刷新与端到端保护" as E2E
+rectangle "报文信号与诊断数据" as MSG
+rectangle "故障管理" as FLT
+rectangle "CAN 通信协议栈" as COM
+rectangle "电压监测" as VLT
+rectangle "物理按键监测" as KEY
+rectangle "数字输出" as DIO
+rectangle "接口门面与协议栈集成" as IFC
+rectangle "公共基础库" as LIB
+OS --> SWC
+UART <--> SWC
+ISR --> SWC
+E2E --> SWC
+MSG --> SWC
+FLT --> SWC
+SWC --> COM
+SWC --> VLT
+SWC --> KEY
+SWC --> DIO
+SWC --> IFC
+SWC --> LIB
+@enduml

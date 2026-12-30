@@ -1,0 +1,22 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+start
+:采集和检测\n电压、温度、感应、按键、通信、MCU 自检;
+:按持续时间或连续次数确认故障;
+if (需要立即关断加热?) then (是)
+  :2 ms 内关断高边和低边;
+else (否)
+endif
+:故障管理 10 ms 查询全部故障;
+:按优先级仲裁 HODErrSts_CAN;
+if (内核异常、多位 ECC、时钟丢失、任务超时?) then (是)
+  :关断加热、记录复位原因并复位 MCU;
+  stop
+else (否)
+endif
+:更新 0x237、0x29F、0x04D、0x7CC;
+:DTC 检测任务上报 Dem 事件;
+:满足恢复条件后清除故障;
+stop
+@enduml

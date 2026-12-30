@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam SequenceGroupBodyBackgroundColor transparent
+participant "诊断仪" as TOOL
+participant "CAN 协议栈" as COM
+participant "UDS 诊断服务" as DCM
+participant "报文信号与诊断数据" as MSG
+participant "诊断事件管理" as DEM
+participant "非易失存储" as NVM
+TOOL -> COM : 0x62A 或 0x601 诊断请求
+COM -> DCM : 完整请求
+DCM -> DCM : 检查会话、安全等级、长度
+alt 不支持或条件不满足
+  DCM -> COM : 否定响应 NRC
+else 0x22、0x2E 读写 DID
+  DCM -> MSG : 取得或校验 DID 数据
+  MSG -> NVM : 读写存储数据
+  DCM -> COM : 肯定响应
+else 0x19、0x14、0x85
+  DCM -> DEM : 读取、清除 DTC 或控制记录开关
+  DCM -> COM : 肯定响应
+else 0x27 安全访问
+  DCM -> MSG : 生成种子或校验密钥
+  MSG -> NVM : 更新失败计数
+  DCM -> COM : 种子或结果
+else 0x28 通信控制
+  DCM -> COM : 启停应用报文 I-PDU 组
+  DCM -> COM : 肯定响应
+end
+COM -> TOOL : 0x6AA 诊断响应，P2Server 不超过 50 ms
+DCM -> DCM : 5000 ms 无请求，回到默认会话
+@enduml

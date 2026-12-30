@@ -1,0 +1,37 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam SequenceGroupBodyBackgroundColor transparent
+participant "SWC 开关通信与识别" as SWC
+participant "数字输出" as DIO
+participant "左 SWC" as SWL
+participant "右 SWC" as SWR
+SWC -> SWC : 初始化完成，B1 无故障
+SWC -> DIO : C4 供电使能
+DIO -> SWL : 供电
+DIO -> SWR : 供电
+loop 3 帧
+  SWC -> SWL : UART 0x1A 帧头
+  SWL --> SWC : UART 0x1A SWC_SwVersM
+  SWC -> SWR : UART 0x2A 帧头
+  SWR --> SWC : UART 0x2A SWC_SwVersM
+end
+alt 版本不是 V1.0
+  loop 累计最多 3 次
+    loop 3 帧
+      SWC -> SWL : UART 0x1E 左开关阈值
+      SWC -> SWR : UART 0x2E 右开关阈值
+    end
+    SWC -> SWL : UART 0x11 帧头
+    SWL --> SWC : UART 0x11 SWCLe_InitUpdtThrdFlag
+    SWC -> SWR : UART 0x21 帧头
+    SWR --> SWC : UART 0x21 SWCRi_InitUpdtThrdFlag
+    break 写入标志为 0
+      SWC -> SWC : 阈值写入成功
+    end
+  end
+else 版本为 V1.0
+  SWC -> SWC : 跳过阈值写入
+end
+SWC -> SWC : 进入 20 ms 周期通信
+@enduml

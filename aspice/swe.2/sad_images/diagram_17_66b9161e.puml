@@ -1,0 +1,48 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+left to right direction
+rectangle "报文信号与诊断数据" as MSG #E2F0D9
+rectangle "应用报文刷新与端到端保护" as E2E
+rectangle "故障管理" as FLT
+rectangle "加热与分时复用" as HEAT
+rectangle "通信诊断调度与休眠" as DIA
+rectangle "任务调度" as OS
+rectangle "UDS 诊断服务" as DCM
+rectangle "离手检测" as HOD
+rectangle "CAN 通信协议栈" as COM
+rectangle "CAN 网络管理" as NM
+rectangle "诊断事件管理" as DEM
+rectangle "非易失存储" as NVM
+rectangle "电压监测" as VLT
+rectangle "温度监测" as TMP
+rectangle "SWC 开关通信与识别" as SWC
+rectangle "物理按键监测" as KEY
+rectangle "DFlash 驱动" as EEP
+rectangle "时钟、复位与时基" as MCU
+rectangle "MCU 安全机制" as MFS
+rectangle "看门狗驱动" as WDG
+rectangle "接口门面与协议栈集成" as IFC
+rectangle "公共基础库" as LIB
+E2E <--> MSG
+FLT <--> MSG
+HEAT <--> MSG
+DIA --> MSG
+OS --> MSG
+DCM <--> MSG
+MSG --> HOD
+MSG --> COM
+MSG --> NM
+MSG --> DEM
+MSG --> NVM
+MSG --> VLT
+MSG --> TMP
+MSG --> SWC
+MSG --> KEY
+MSG --> EEP
+MSG --> MCU
+MSG --> MFS
+MSG --> WDG
+MSG --> IFC
+MSG --> LIB
+@enduml
